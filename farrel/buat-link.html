@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buat Link Tamu — Tasyakuran Wisuda Farrel</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,'Times New Roman',serif;background:radial-gradient(120% 90% at 50% 0%,#12295c 0%,#081633 55%,#050f26 100%);color:#f3ecd9;min-height:100vh;padding:28px 18px 48px}
+  .wrap{max-width:560px;margin:0 auto}
+  .kecil{letter-spacing:.35em;font-size:11px;color:#c9a86a;text-transform:uppercase;text-align:center}
+  h1{font-size:26px;text-align:center;margin:10px 0 6px;font-weight:600}
+  .sub{text-align:center;color:#b9c4de;font-size:14px;line-height:1.6;margin-bottom:22px}
+  label{display:block;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c9a86a;margin-bottom:8px}
+  textarea{width:100%;min-height:150px;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,106,.45);border-radius:14px;color:#fff;padding:14px;font-size:16px;font-family:inherit;line-height:1.7;resize:vertical;outline:none}
+  textarea:focus{border-color:#c9a86a}
+  textarea::placeholder{color:#7d8db1}
+  .btn{display:block;width:100%;margin-top:14px;background:linear-gradient(180deg,#1d3a78,#12295c);border:1px solid rgba(201,168,106,.6);color:#fff;font-family:inherit;font-size:16px;padding:14px;border-radius:999px;cursor:pointer}
+  .btn:active{transform:scale(.99)}
+  .btn.emas{background:linear-gradient(180deg,#d8bc82,#b8934f);color:#081633;font-weight:700;border:none}
+  #hasil{margin-top:24px;display:none}
+  .jumlah{text-align:center;color:#b9c4de;font-size:14px;margin-bottom:12px}
+  .kartu{background:rgba(255,255,255,.05);border:1px solid rgba(201,168,106,.3);border-radius:14px;padding:14px;margin-bottom:10px}
+  .nama{font-size:16px;margin-bottom:6px}
+  .link{font-size:13px;color:#9fb4dd;word-break:break-all;line-height:1.5;font-family:ui-monospace,Menlo,monospace}
+  .salin{margin-top:10px;background:transparent;border:1px solid rgba(201,168,106,.65);color:#e8d5a8;font-family:inherit;font-size:14px;padding:9px 18px;border-radius:999px;cursor:pointer}
+  .salin.sudah{background:#c9a86a;color:#081633;font-weight:700}
+  .catatan{text-align:center;color:#7d8db1;font-size:13px;line-height:1.6;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kecil">Tasyakuran Wisuda</div>
+  <h1>Buat Link Tamu</h1>
+  <p class="sub">M Farrel Alfarouqi, S.Tr.Im.<br>Tempel daftar nama tamu, satu nama per baris.<br>Setiap tamu dapat link dengan namanya sendiri.</p>
+  <label for="daftar">Daftar Nama Tamu</label>
+  <textarea id="daftar" placeholder="Bapak Haji Ahmad&#10;Ibu Siti Rahmawati&#10;Keluarga Besar Bapak Rahman"></textarea>
+  <button class="btn emas" id="buat" type="button">Buat Link</button>
+  <div id="hasil">
+    <p class="jumlah" id="jumlah"></p>
+    <div id="list"></div>
+    <button class="btn" id="salinSemua" type="button">Salin Semua Link</button>
+  </div>
+  <p class="catatan">Link yang dibuat langsung membuka undangan<br>dengan nama tamu tersebut di cover.</p>
+</div>
+<script>
+var DASAR = 'https://wisuda.xtreme.ai.id/farrel/?to=';
+var daftarEl = document.getElementById('daftar');
+var hasilEl = document.getElementById('hasil');
+var listEl = document.getElementById('list');
+var jumlahEl = document.getElementById('jumlah');
+var tautan = [];
+function buatLink(nama){ return DASAR + encodeURIComponent(nama.trim()).replace(/%20/g, '+'); }
+function salin(teks, tombol){
+  function tandai(){
+    var asli = tombol.textContent;
+    tombol.textContent = 'Tersalin ✓';
+    tombol.classList.add('sudah');
+    setTimeout(function(){ tombol.textContent = asli; tombol.classList.remove('sudah'); }, 1800);
+  }
+  function cadangan(){
+    var ta = document.createElement('textarea');
+    ta.value = teks; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); tandai(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(teks).then(tandai, cadangan);
+  } else { cadangan(); }
+}
+document.getElementById('buat').addEventListener('click', function(){
+  var nama = daftarEl.value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+  listEl.innerHTML = ''; tautan = [];
+  if (!nama.length){ hasilEl.style.display = 'none'; daftarEl.focus(); return; }
+  nama.forEach(function(n){
+    var link = buatLink(n);
+    tautan.push(n + '\n' + link);
+    var kartu = document.createElement('div'); kartu.className = 'kartu';
+    var namaEl = document.createElement('div'); namaEl.className = 'nama'; namaEl.textContent = n;
+    var linkEl = document.createElement('div'); linkEl.className = 'link'; linkEl.textContent = link;
+    var tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'salin'; tombol.textContent = 'Salin Link';
+    tombol.addEventListener('click', function(){ salin(link, tombol); });
+    kartu.appendChild(namaEl); kartu.appendChild(linkEl); kartu.appendChild(tombol);
+    listEl.appendChild(kartu);
+  });
+  jumlahEl.textContent = nama.length + ' link tamu dibuat';
+  hasilEl.style.display = 'block';
+  hasilEl.scrollIntoView({behavior:'smooth', block:'start'});
+});
+document.getElementById('salinSemua').addEventListener('click', function(){
+  if (tautan.length) salin(tautan.join('\n\n'), this);
+});
+</script>
+</body>
+</html>
